@@ -1,0 +1,104 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+import { useTranslations, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<Base title={t('legal.title')} description={t('legal.description')}>
+  <section class="container wrap">
+    <p class="eyebrow mono">{t('legal.eyebrow')}</p>
+    <h1>{t('legal.title')}</h1>
+    {
+      lang === 'fr' ? (
+        <div class="prose">
+          <h2>Éditeur</h2>
+          <p>
+            Ce site est le portfolio personnel de {site.name}. Contact :
+            <a href={`mailto:${site.email}`}>{site.email}</a>.
+          </p>
+
+          <h2>Hébergement</h2>
+          {site.hosting ? (
+            <p>
+              {site.hosting.name} — {site.hosting.address}
+              {site.hosting.phone && <> — {site.hosting.phone}</>}
+            </p>
+          ) : (
+            <p>Informations sur l'hébergeur disponibles sur demande à l'adresse ci-dessus.</p>
+          )}
+
+          <h2>Données personnelles et cookies</h2>
+          <p>
+            Ce site ne dépose aucun cookie, n'utilise aucun outil de mesure d'audience et ne collecte aucune donnée
+            personnelle. Seul votre choix de langue est mémorisé dans votre navigateur (stockage local), sans jamais
+            être transmis.
+          </p>
+          <p>
+            Les vidéos sont hébergées sur YouTube. Seule leur miniature est chargée par défaut ; le lecteur (en mode
+            « confidentialité renforcée », youtube-nocookie.com) n'est chargé que lorsque vous cliquez sur une vidéo.
+            YouTube peut alors collecter des données conformément à sa propre politique de confidentialité.
+          </p>
+
+          <h2>Propriété intellectuelle</h2>
+          <p>
+            Sauf mention contraire, les textes, images et vidéos présentés sur ce site sont la propriété de {site.name}{' '}
+            ou de leurs co-auteurs respectifs. Toute reproduction sans autorisation est interdite.
+          </p>
+        </div>
+      ) : (
+        <div class="prose">
+          <h2>Publisher</h2>
+          <p>
+            This website is the personal portfolio of {site.name}. Contact:{' '}
+            <a href={`mailto:${site.email}`}>{site.email}</a>.
+          </p>
+
+          <h2>Hosting</h2>
+          {site.hosting ? (
+            <p>
+              {site.hosting.name} — {site.hosting.address}
+              {site.hosting.phone && <> — {site.hosting.phone}</>}
+            </p>
+          ) : (
+            <p>Details about the hosting provider are available on request at the address above.</p>
+          )}
+
+          <h2>Personal data and cookies</h2>
+          <p>
+            This website sets no cookies, uses no audience-measurement tools and collects no personal data. Only your
+            language choice is remembered in your browser (local storage), and it is never sent anywhere.
+          </p>
+          <p>
+            Videos are hosted on YouTube. Only their thumbnail is loaded by default; the player (in “privacy-enhanced
+            mode”, youtube-nocookie.com) is loaded only when you click on a video. YouTube may then collect data in
+            accordance with its own privacy policy.
+          </p>
+
+          <h2>Intellectual property</h2>
+          <p>
+            Unless stated otherwise, the texts, images and videos on this website are the property of {site.name} or of
+            their respective co-authors. Any reproduction without permission is prohibited.
+          </p>
+          <p class="muted">The French version of this notice is the authoritative one.</p>
+        </div>
+      )
+    }
+  </section>
+</Base>
+
+<style>
+  .wrap {
+    padding-block: clamp(3rem, 8vw, 6rem);
+  }
+  h1 {
+    font-size: clamp(2.4rem, 1.4rem + 4vw, 4.5rem);
+    letter-spacing: -0.04em;
+    margin-bottom: 1rem;
+  }
+</style>

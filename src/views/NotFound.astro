@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import { localizePath, useTranslations, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<Base title={t('404.title')} alternates={false}>
+  <section class="container wrap">
+    <p class="eyebrow mono">{t('404.eyebrow')}</p>
+    <h1>{t('404.heading')}</h1>
+    <p class="muted">{t('404.text')}</p>
+    <div class="ctas">
+      <a class="btn btn-primary" href={localizePath('/', lang)}>{t('404.home')}</a>
+      <a class="btn" href={localizePath('/projets/', lang)}>{t('404.projects')}</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .wrap {
+    padding-block: clamp(5rem, 14vw, 10rem);
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+  h1 {
+    font-size: clamp(2.4rem, 1.2rem + 5vw, 6rem);
+    letter-spacing: -0.045em;
+    max-width: 14ch;
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+</style>

@@ -1,49 +1,55 @@
 ---
+import { getLang, localizePath, useTranslations } from '../i18n';
+
+interface Props {
+  /** Address of this page in the other language. */
+  switchTo: string;
+}
+const { switchTo } = Astro.props;
+const lang = getLang(Astro.url);
+const t = useTranslations(lang);
 const path = Astro.url.pathname;
 const nav = [
-  { href: '/projets/', label: 'Créations', match: '/projets' },
-  { href: '/cv/', label: 'Parcours', match: '/cv' },
-  { href: '/#contact', label: 'Contact', match: null },
+  { href: localizePath('/projets/', lang), label: t('nav.projects'), current: true },
+  { href: localizePath('/cv/', lang), label: t('nav.cv'), current: true },
+  { href: localizePath('/#contact', lang), label: t('nav.contact'), current: false },
 ];
+const other = lang === 'fr' ? 'en' : 'fr';
 ---
 
-<header class="site-header" transition:persist>
+<header class="site-header">
   <div class="container bar">
-    <a href="/" class="brand" aria-label="Guilhem Poties — accueil">
+    <a href={localizePath('/', lang)} class="brand" aria-label={t('nav.home')}>
       <span class="dot" aria-hidden="true"></span>
       <span class="brand-name">Guilhem Poties</span>
     </a>
-    <nav aria-label="Navigation principale">
+    <nav aria-label={t('nav.label')}>
       <ul>
         {
           nav.map((item) => (
             <li>
-              <a
-                href={item.href}
-                aria-current={item.match && path.startsWith(item.match) ? 'page' : undefined}
-              >
+              <a href={item.href} aria-current={item.current && path.startsWith(item.href) ? 'page' : undefined}>
                 {item.label}
               </a>
             </li>
           ))
         }
+        <li>
+          <a
+            class="lang mono"
+            href={switchTo}
+            hreflang={other}
+            lang={other}
+            aria-label={t('nav.switchLabel')}
+            data-lang-switch={other}
+          >
+            {t('nav.switch')}
+          </a>
+        </li>
       </ul>
     </nav>
   </div>
 </header>
-
-<script>
-  // Mark current nav item after client-side navigations (header is persisted).
-  document.addEventListener('astro:page-load', () => {
-    const path = location.pathname;
-    document.querySelectorAll<HTMLAnchorElement>('.site-header nav a').forEach((a) => {
-      const base = a.getAttribute('href') ?? '';
-      const active = !base.includes('#') && path.startsWith(base.replace(/\/$/, ''));
-      if (active) a.setAttribute('aria-current', 'page');
-      else a.removeAttribute('aria-current');
-    });
-  });
-</script>
 
 <style>
   .site-header {
@@ -113,6 +119,20 @@ const nav = [
     bottom: 0.2rem;
     height: 1px;
     background: var(--accent);
+  }
+  nav a.lang {
+    margin-left: clamp(0rem, 1vw, 0.5rem);
+    padding-inline: 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.75rem;
+    padding-block: 0.35rem;
+  }
+  nav a.lang:hover {
+    border-color: var(--line-strong);
+  }
+  nav ul {
+    align-items: center;
   }
   @media (max-width: 30rem) {
     .brand-name {

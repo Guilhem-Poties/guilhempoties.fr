@@ -1,6 +1,8 @@
 ---
 // Image grid with an accessible <dialog> lightbox (arrow keys, Esc, swipe-free buttons).
 import { Image, getImage } from 'astro:assets';
+import { getLang, useTranslations } from '../i18n';
+const t = useTranslations(getLang(Astro.url));
 
 interface Props {
   images: { src: ImageMetadata; alt: string }[];
@@ -32,17 +34,17 @@ const single = images.length === 1;
       </a>
     ))
   }
-  <dialog class="lightbox" aria-label="Visionneuse d'images">
+  <dialog class="lightbox" aria-label={t('gallery.label')}>
     <img alt="" />
     <p class="caption mono"></p>
-    <button class="lb-btn close" type="button" aria-label="Fermer">✕</button>
+    <button class="lb-btn close" type="button" aria-label={t('gallery.close')}>✕</button>
     {
       !single && (
         <>
-          <button class="lb-btn prev" type="button" aria-label="Image précédente">
+          <button class="lb-btn prev" type="button" aria-label={t('gallery.prev')}>
             ←
           </button>
-          <button class="lb-btn next" type="button" aria-label="Image suivante">
+          <button class="lb-btn next" type="button" aria-label={t('gallery.next')}>
             →
           </button>
         </>
