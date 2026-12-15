@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import DisciplineIcon from './DisciplineIcon.astro';
 import { disciplineLabel, yearLabel, ytThumb, type Project } from '../lib/projects';
+import { getLang, localizePath, useTranslations } from '../i18n';
 
 interface Props {
   project: Project;
@@ -11,6 +12,8 @@ interface Props {
 }
 const { project, size = 'default', eager = false, headingLevel = 3 } = Astro.props;
 const { data } = project;
+const lang = getLang(Astro.url);
+const t = useTranslations(lang);
 const primary = data.disciplines[0];
 const video = data.videos[0];
 const H = `h${headingLevel}` as 'h2' | 'h3';
@@ -19,7 +22,7 @@ const sizes = size === 'large' ? '(max-width: 760px) 100vw, 66vw' : '(max-width:
 ---
 
 <article class:list={['card', size]} data-disciplines={data.disciplines.join(' ')}>
-  <a href={`/projets/${project.id}/`} class="link">
+  <a href={localizePath(`/projets/${project.id}/`, lang)} class="link">
     <div class="media" transition:name={`media-${project.id}`}>
       {
         data.cover ? (
@@ -55,14 +58,14 @@ const sizes = size === 'large' ? '(max-width: 760px) 100vw, 66vw' : '(max-width:
             <svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true">
               <path d="M4 2.5v11l9-5.5z" fill="currentColor" />
             </svg>
-            {data.videos.length > 1 ? `${data.videos.length} vidéos` : 'Vidéo'}
+            {data.videos.length > 1 ? `${data.videos.length} ${t('card.videos')}` : t('card.video')}
           </span>
         )
       }
     </div>
     <div class="body">
       <p class="meta mono">
-        <span>{data.disciplines.map(disciplineLabel).join(' · ')}</span>
+        <span>{data.disciplines.map((d) => disciplineLabel(d, lang)).join(' · ')}</span>
         <span>{yearLabel(project)}</span>
       </p>
       <H class="title">{data.title}</H>

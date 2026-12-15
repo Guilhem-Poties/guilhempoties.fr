@@ -44,11 +44,44 @@ links:
 Texte libre en Markdown.
 ```
 
+Ajouter aussi sa traduction anglaise dans `src/content/projets-en/` sous **le même nom de fichier** (sinon la page
+anglaise affiche le texte français, avec un avertissement au build). Seul le texte s'y trouve ; le reste vient du
+fichier français :
+
+```markdown
+---
+title: My project
+summary: One or two sentences.
+role: Direction, editing                   # optionnel
+context: IMAC 3                            # optionnel
+coverAlt: Image description                # optionnel
+videos:                                    # optionnel, associé par id
+  - { id: dQw4w9WgXcQ, title: "Title", note: "Text" }
+gallery: ["Description 1", "Description 2"] # optionnel, dans l'ordre des images
+links: ["Source code"]                     # optionnel, dans l'ordre des liens
+---
+
+Free text in Markdown.
+```
+
 Les images vont dans `src/assets/<projet>/` ; Astro les redimensionne et les compresse au build.
 Pensez à mettre entre guillemets les valeurs YAML qui contiennent une virgule ou deux-points.
 
-Le CV en ligne (`/cv/`) est alimenté par `src/data/cv.ts`, et le PDF téléchargeable est `public/files/CV-Guilhem-POTIES.pdf`.
+Le CV en ligne (`/cv/`, `/en/cv/`) est alimenté par `src/data/cv.ts` (chaque entrée en français et en anglais), et le
+PDF téléchargeable est `public/files/CV-Guilhem-POTIES.pdf`.
 Liens, e-mail et hébergeur : `src/data/site.ts`.
+
+## Version anglaise
+
+Le français reste à la racine du site, l'anglais est sous `/en/` (`/en/projects/…`, `/en/cv/`, `/en/legal/`).
+
+- Textes de l'interface (menus, boutons, titres) : `src/i18n/ui.ts`, une clé par texte dans les deux langues.
+- Correspondance des adresses entre les langues : `src/i18n/index.ts`.
+- Chaque page a un gabarit unique dans `src/views/`, utilisé par `src/pages/` (français) et `src/pages/en/` (anglais).
+- Détection automatique : à la première page d'une visite, un petit script envoie le visiteur vers la même page dans
+  sa langue (choix fait avec le bouton FR/EN s'il existe, sinon la langue du navigateur ; anglais si le navigateur ne
+  préfère ni le français ni l'anglais). Les robots des moteurs de recherche ne sont pas redirigés et les balises
+  `hreflang` leur signalent les deux versions.
 
 ## Déploiement
 

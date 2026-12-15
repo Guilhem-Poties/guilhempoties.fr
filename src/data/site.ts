@@ -1,12 +1,8 @@
 export const site = {
   name: 'Guilhem Poties',
-  title: 'Guilhem Poties — Ingénieur créatif',
-  role: 'Ingénieur créatif',
-  description:
-    "Portfolio de Guilhem Poties, étudiant ingénieur IMAC à l'ESIEE Paris : développement, cinéma, montage vidéo, graphisme, musique et scène.",
+  // Titre, rôle, description et ville : voir src/i18n/ui.ts (meta.*), traduits en français et en anglais.
   email: 'gpoties@gmail.com',
   cv: '/files/CV-Guilhem-POTIES.pdf',
-  location: 'Paris · originaire du Pays basque',
   socials: [
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/guilhem-poties-aba878258/' },
     { label: 'GitHub', href: 'https://github.com/Guilhem-Poties' },

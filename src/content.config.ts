@@ -3,13 +3,13 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 export const disciplines = {
-  code: { label: 'Code', icon: 'page-web' },
-  cinema: { label: 'Cinéma', icon: 'camera' },
-  video: { label: 'Vidéo', icon: 'camera' },
-  graphisme: { label: 'Graphisme', icon: 'tablette-graphique' },
-  musique: { label: 'Musique', icon: 'note' },
-  scene: { label: 'Scène', icon: 'masques' },
-  ecriture: { label: 'Écriture', icon: 'plume' },
+  code: { label: { fr: 'Code', en: 'Code' }, icon: 'page-web' },
+  cinema: { label: { fr: 'Cinéma', en: 'Film' }, icon: 'camera' },
+  video: { label: { fr: 'Vidéo', en: 'Video' }, icon: 'camera' },
+  graphisme: { label: { fr: 'Graphisme', en: 'Graphic design' }, icon: 'tablette-graphique' },
+  musique: { label: { fr: 'Musique', en: 'Music' }, icon: 'note' },
+  scene: { label: { fr: 'Scène', en: 'Stage' }, icon: 'masques' },
+  ecriture: { label: { fr: 'Écriture', en: 'Writing' }, icon: 'plume' },
 } as const;
 
 export type Discipline = keyof typeof disciplines;
@@ -45,4 +45,24 @@ const projets = defineCollection({
     }),
 });
 
-export const collections = { projets };
+/**
+ * English translations, one file per project with the same file name as in src/content/projets/.
+ * Only the text is translated; dates, disciplines, images, videos and links come from the French file.
+ * Lists are matched to the French ones: `videos` by id, `gallery` (image descriptions) and `links`
+ * (button labels) by position.
+ */
+const projetsEn = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/projets-en' }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string(),
+    role: z.string().optional(),
+    context: z.string().optional(),
+    coverAlt: z.string().optional(),
+    videos: z.array(z.object({ id: z.string(), title: z.string().optional(), note: z.string().optional() })).default([]),
+    gallery: z.array(z.string()).default([]),
+    links: z.array(z.string()).default([]),
+  }),
+});
+
+export const collections = { projets, projetsEn };

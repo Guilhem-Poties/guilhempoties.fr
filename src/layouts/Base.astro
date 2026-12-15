@@ -4,6 +4,7 @@ import { getImage } from 'astro:assets';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
+import { getLang, alternatePath, locales, langs, useTranslations } from '../i18n';
 import portrait from '../assets/portrait/img-0696.jpg';
 import '../styles/global.css';
 
@@ -12,11 +13,26 @@ interface Props {
   description?: string;
   image?: ImageMetadata;
   type?: 'website' | 'article';
+  /** false on pages that have no counterpart in the other language (the 404 page). */
+  alternates?: boolean;
 }
 
-const { title, description = site.description, image = portrait, type = 'website' } = Astro.props;
-const fullTitle = title ? `${title} — ${site.name}` : site.title;
+const lang = getLang(Astro.url);
+const t = useTranslations(lang);
+const {
+  title,
+  description = t('meta.description'),
+  image = portrait,
+  type = 'website',
+  alternates = true,
+} = Astro.props;
+const fullTitle = title ? `${title} — ${site.name}` : t('meta.title');
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const other = langs.find((l) => l !== lang)!;
+// The same page in each language, for hreflang links, the language switch and the autodetection script.
+const versions = Object.fromEntries(
+  langs.map((l) => [l, new URL(l === lang ? Astro.url.pathname : alternatePath(Astro.url.pathname, l), Astro.site)]),
+);
 const og = await getImage({ src: image, width: 1200, format: 'jpeg' });
 const ogUrl = new URL(og.src, Astro.site);
 
@@ -24,8 +40,8 @@ const personLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: site.name,
-  jobTitle: site.role,
-  url: Astro.site?.toString(),
+  jobTitle: t('meta.role'),
+  url: versions[lang].origin + (lang === 'en' ? '/en/' : '/'),
   email: `mailto:${site.email}`,
   affiliation: { '@type': 'CollegeOrUniversity', name: 'ESIEE Paris — Université Gustave Eiffel' },
   sameAs: site.socials.map((s) => s.href),
@@ -33,7 +49,7 @@ const personLd = {
 ---
 
 <!doctype html>
-<html lang="fr">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -42,10 +58,21 @@ const personLd = {
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    {
+      alternates && (
+        <>
+          {langs.map((l) => (
+            <link rel="alternate" hreflang={l} href={versions[l]} />
+          ))}
+          <link rel="alternate" hreflang="x-default" href={versions.fr} />
+        </>
+      )
+    }
     <meta name="theme-color" content="#0b0b0d" />
 
     <meta property="og:type" content={type} />
-    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale" content={locales[lang]} />
+    <meta property="og:locale:alternate" content={locales[other]} />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -56,6 +83,33 @@ const personLd = {
     <script type="application/ld+json" set:html={JSON.stringify(personLd)} />
 
     <script is:inline>
+      // Language autodetection, once per visit, before first paint: a visitor whose saved choice
+      // (language switch) or browser language is the other language is sent to the same page in it.
+      // Browsers that prefer neither French nor English get English. Crawlers are left alone.
+      (function () {
+        try {
+          if (sessionStorage.getItem('lang-checked')) return;
+          sessionStorage.setItem('lang-checked', '1');
+          if (/bot|crawl|spider|slurp|facebookexternalhit|preview|lighthouse/i.test(navigator.userAgent)) return;
+          var want = localStorage.getItem('lang');
+          if (want !== 'fr' && want !== 'en') {
+            want = 'en';
+            var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+            for (var i = 0; i < list.length; i++) {
+              var code = String(list[i]).slice(0, 2).toLowerCase();
+              if (code === 'fr' || code === 'en') { want = code; break; }
+            }
+          }
+          if (want === document.documentElement.lang) return;
+          var alt = document.querySelector('link[rel="alternate"][hreflang="' + want + '"]');
+          if (alt) location.replace(new URL(alt.href).pathname + location.search + location.hash);
+        } catch (e) {}
+      })();
+      // Remember the language picked with the switch in the header.
+      document.addEventListener('click', function (e) {
+        var a = e.target instanceof Element && e.target.closest('[data-lang-switch]');
+        if (a) try { localStorage.setItem('lang', a.getAttribute('data-lang-switch')); } catch (err) {}
+      });
       // JS flag before first paint (enables scroll reveals). Re-applied after each client-side navigation.
       document.documentElement.classList.add('js');
       document.addEventListener('astro:before-swap', (e) => e.newDocument.documentElement.classList.add('js'));
@@ -63,8 +117,8 @@ const personLd = {
     <ClientRouter fallback="swap" />
   </head>
   <body>
-    <a class="skip-link" href="#contenu">Aller au contenu</a>
-    <Header />
+    <a class="skip-link" href="#contenu">{t('a11y.skip')}</a>
+    <Header switchTo={alternates ? versions[other].pathname : other === 'en' ? '/en/' : '/'} />
     <main id="contenu">
       <slot />
     </main>

@@ -1,7 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
-import { writeFile } from 'node:fs/promises';
+import { writeFile, rename, rm } from 'node:fs/promises';
 import { redirects } from './src/data/redirects.mjs';
 
 /**
@@ -20,6 +20,9 @@ const apacheRedirects = () => ({
       const htaccess = `# Generated at build time from src/data/redirects.mjs — do not edit by hand.
 Options -Indexes
 ErrorDocument 404 /404.html
+<If "%{REQUEST_URI} =~ m#^/en(/|$)#">
+ErrorDocument 404 /en/404.html
+</If>
 
 <IfModule mod_rewrite.c>
 RewriteEngine On
@@ -55,6 +58,9 @@ Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
 </IfModule>
 `;
       await writeFile(new URL('.htaccess', dir), htaccess);
+      // Astro writes the English error page as en/404/index.html: give it the same shape as /404.html.
+      await rename(new URL('en/404/index.html', dir), new URL('en/404.html', dir));
+      await rm(new URL('en/404/', dir), { recursive: true, force: true });
     },
   },
 });
@@ -63,6 +69,6 @@ export default defineConfig({
   site: 'https://guilhempoties.fr',
   trailingSlash: 'ignore',
   redirects,
-  integrations: [sitemap(), apacheRedirects()],
+  integrations: [sitemap({ filter: (page) => !/\/404\/?$/.test(page) }), apacheRedirects()],
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
 });

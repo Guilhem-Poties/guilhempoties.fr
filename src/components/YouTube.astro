@@ -2,6 +2,9 @@
 // Privacy-friendly YouTube embed: only a thumbnail is loaded; the player (youtube-nocookie.com)
 // is injected on click. Works without JS as a plain link to YouTube.
 import { ytThumb } from '../lib/projects';
+import { getLang, useTranslations } from '../i18n';
+const lang = getLang(Astro.url);
+const t = useTranslations(lang);
 
 interface Props {
   id: string;
@@ -24,7 +27,7 @@ const { id, title } = Astro.props;
     <span class="yt-play" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5v14l11-7z" fill="currentColor"></path></svg>
     </span>
-    <span class="sr-only">Lire la vidéo « {title} »</span>
+    <span class="sr-only">{t('video.play')} {lang === 'fr' ? `« ${title} »` : `“${title}”`}</span>
   </a>
 </div>
 
@@ -37,7 +40,7 @@ const { id, title } = Astro.props;
         e.preventDefault();
         const iframe = document.createElement('iframe');
         iframe.src = `https://www.youtube-nocookie.com/embed/${el.dataset.yt}?autoplay=1&rel=0`;
-        iframe.title = el.dataset.title ?? 'Vidéo YouTube';
+        iframe.title = el.dataset.title ?? 'YouTube';
         iframe.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
         iframe.allowFullscreen = true;
         iframe.referrerPolicy = 'strict-origin-when-cross-origin';
